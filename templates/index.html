@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shorts Automation Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Nanum+Square:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FBBF24;
+            --secondary: #10B981;
+            --dark: #0F172A;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Nanum Square', sans-serif;
+            background: radial-gradient(circle at top left, #1E293B, #0F172A);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            padding: 40px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, var(--primary), #EF4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #94A3B8;
+            margin-bottom: 32px;
+            font-size: 0.95rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #94A3B8;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+        }
+
+        .mode-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .mode-section.active {
+            display: block;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 14px;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        textarea,
+        input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+
+        textarea:focus,
+        input:focus {
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .scene-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .scene-number {
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--primary);
+            color: #000;
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .remove-scene {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: #EF4444;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .add-scene-btn {
+            background: transparent;
+            border: 2px dashed var(--glass-border);
+            color: #94A3B8;
+            margin-bottom: 24px;
+        }
+
+        .add-scene-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(251, 191, 36, 0.05);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #4B5563;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status-container {
+            margin-top: 32px;
+            display: none;
+            padding: 24px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--glass-border);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .status-text {
+            font-size: 14px;
+            color: #CBD5E1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .success {
+            color: var(--secondary);
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Shorts Creator</h1>
+        <p class="subtitle">AI의 힘으로 단 몇 초 만에 완벽한 쇼츠를 제작하세요.</p>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('ai')">AI 자동 생성</div>
+            <div class="tab" onclick="switchTab('storyboard')">스토리보드 모드</div>
+        </div>
+
+        <!-- AI Mode Section -->
+        <div id="aiMode" class="mode-section active">
+            <div class="input-group">
+                <label class="input-label">영상 주제</label>
+                <textarea id="topic" rows="3" placeholder="예: '우주에서 가장 신기한 행성 3가지'"></textarea>
+            </div>
+            <button id="generateBtnAi" onclick="startAiGeneration()">AI로 제작 시작</button>
+        </div>
+
+        <!-- Storyboard Mode Section -->
+        <div id="storyboardMode" class="mode-section">
+            <div class="input-group">
+                <label class="input-label">스토리보드 원고 (AI 분석용)</label>
+                <textarea id="rawStoryboard" rows="4"
+                    placeholder="여기에 전체 원고나 아이디어를 자유롭게 적어보세요. 버튼을 누르면 장면이 자동 생성됩니다."></textarea>
+                <button class="add-scene-btn" style="margin-top:10px; border-style:solid;"
+                    onclick="autoParseStoryboard(event)">✨ AI로 장면 자동 추출</button>
+            </div>
+
+            <hr style="border:0; border-top:1px solid var(--glass-border); margin:24px 0;">
+
+            <div id="sceneContainer">
+                <!-- Scenes will be added here -->
+            </div>
+            <button class="add-scene-btn" onclick="addScene()">+ 장면 직접 추가</button>
+            <button id="generateBtnSb" onclick="startStoryboardGeneration()">스토리보드로 제작 시작</button>
+        </div>
+
+        <div id="statusContainer" class="status-container">
+            <div id="spinner" class="spinner"></div>
+            <div id="statusText" class="status-text">준비 중...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentJobId = null;
+        let currentMode = 'ai';
+
+        function switchTab(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.mode-section').forEach(s => s.classList.remove('active'));
+
+            if (mode === 'ai') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+                document.getElementById('aiMode').classList.add('active');
+            } else {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                document.getElementById('storyboardMode').classList.add('active');
+                if (document.getElementById('sceneContainer').children.length === 0) {
+                    addScene(); // Initial scene
+                }
+            }
+        }
+
+        function addScene(text = '', prompt = '') {
+            const container = document.getElementById('sceneContainer');
+            const sceneIndex = container.children.length + 1;
+            const sceneDiv = document.createElement('div');
+            sceneDiv.className = 'scene-card';
+            sceneDiv.innerHTML = `
+                <div class="scene-number">Scene ${sceneIndex}</div>
+                <div class="remove-scene" onclick="this.parentElement.remove(); updateSceneNumbers();">삭제</div>
+                <div class="input-group">
+                    <label class="input-label">자막 내용</label>
+                    <input type="text" class="sb-text" placeholder="예: 첫 번째 행성은 목성입니다." value="${text}">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">이미지 프롬프트 (영어)</label>
+                    <input type="text" class="sb-prompt" placeholder="예: Giant gas planet Jupiter, space background, cinematic" value="${prompt}">
+                </div>
+            `;
+            container.appendChild(sceneDiv);
+        }
+
+        function updateSceneNumbers() {
+            document.querySelectorAll('.scene-card').forEach((card, index) => {
+                card.querySelector('.scene-number').innerText = `Scene ${index + 1}`;
+            });
+        }
+
+        async function autoParseStoryboard(event) {
+            const text = document.getElementById('rawStoryboard').value.trim();
+            if (!text) return alert('스토리보드 내용을 입력해주세요!');
+
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'AI 분석 중...';
+
+            try {
+                const response = await fetch('/parse_storyboard', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                const data = await response.json();
+
+                if (data.scenes && data.scenes.length > 0) {
+                    const container = document.getElementById('sceneContainer');
+                    container.innerHTML = ''; // Clear existing
+                    data.scenes.forEach(scene => addScene(scene.text, scene.prompt));
+                } else {
+                    throw new Error(data.error || '나눌 수 있는 장면을 찾지 못했습니다.');
+                }
+            } catch (err) {
+                alert('분석 오류: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        }
+
+        async function startAiGeneration() {
+            const topic = document.getElementById('topic').value.trim();
+            if (!topic) return alert('주제를 입력해주세요!');
+            sendGenerationRequest('/generate', { topic });
+        }
+
+        async function startStoryboardGeneration() {
+            const scenes = [];
+            document.querySelectorAll('.scene-card').forEach(card => {
+                const text = card.querySelector('.sb-text').value.trim();
+                const prompt = card.querySelector('.sb-prompt').value.trim();
+                if (text && prompt) scenes.push({ text, prompt });
+            });
+
+            if (scenes.length === 0) return alert('최소 하나 이상의 장면을 완성해주세요!');
+            sendGenerationRequest('/generate_storyboard', { scenes });
+        }
+
+        async function sendGenerationRequest(url, body) {
+            const btnAi = document.getElementById('generateBtnAi');
+            const btnSb = document.getElementById('generateBtnSb');
+            const statusBox = document.getElementById('statusContainer');
+            const statusText = document.getElementById('statusText');
+
+            btnAi.disabled = true;
+            btnSb.disabled = true;
+            statusBox.style.display = 'block';
+            statusText.innerText = '작업을 시작하고 있습니다...';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await response.json();
+                if (data.job_id) {
+                    currentJobId = data.job_id;
+                    pollStatus();
+                } else {
+                    throw new Error(data.error || '알 수 없는 오류');
+                }
+            } catch (err) {
+                alert('오류 발생: ' + err.message);
+                btnAi.disabled = false;
+                btnSb.disabled = false;
+                statusBox.style.display = 'none';
+            }
+        }
+
+        async function pollStatus() {
+            const statusText = document.getElementById('statusText');
+            const spinner = document.getElementById('spinner');
+
+            const interval = setInterval(async () => {
+                try {
+                    const response = await fetch('/status/' + currentJobId);
+                    const data = await response.json();
+
+                    if (data.status === 'generating_script') statusText.innerText = 'AI가 대본을 작성하고 있습니다...';
+                    if (data.status === 'generating_assets') statusText.innerText = '음성 및 이미지를 생성하고 있습니다...';
+                    if (data.status === 'editing_video') statusText.innerText = '영상을 고품질로 편집하고 있습니다...';
+
+                    if (data.status === 'completed') {
+                        clearInterval(interval);
+                        statusText.innerHTML = '<span class="success">✨ 제작 완료!</span><br><br>output 폴더에서 영상을 확인하세요.';
+                        spinner.style.display = 'none';
+                        document.getElementById('generateBtnAi').disabled = false;
+                        document.getElementById('generateBtnSb').disabled = false;
+                    }
+
+                    if (data.status === 'failed') {
+                        clearInterval(interval);
+                        statusText.innerText = '❌ 실패: ' + (data.error || '오류 발생');
+                        spinner.style.display = 'none';
+                        document.getElementById('generateBtnAi').disabled = false;
+                        document.getElementById('generateBtnSb').disabled = false;
+                    }
+                } catch (err) {
+                    clearInterval(interval);
+                }
+            }, 2000);
+        }
+    </script>
+</body>
+
+</html>
